@@ -350,15 +350,19 @@ export class TMetricClient {
    * Get tasks list
    */
   async getTasks(
-    projectId?: number,
-    clientId?: number
+    projectList?: number[],
+    clientList?: number[],
+    completed?: boolean,
+    source?: 'internal' | 'external' | 'all'
   ): Promise<ApiResponse> {
     try {
       await this.ensureInitialized();
 
       const params: any = {};
-      if (projectId !== undefined) params.projectId = projectId;
-      if (clientId !== undefined) params.clientId = clientId;
+      if (projectList?.length) params.ProjectList = projectList;
+      if (clientList?.length) params.ClientList = clientList;
+      if (completed !== undefined) params.Completed = completed;
+      if (source !== undefined) params.Source = source;
 
       const response = await this.client.get<TMetricTask[]>(
         `/accounts/${this.accountId}/tasks`,
@@ -371,6 +375,42 @@ export class TMetricClient {
         success: false,
         error: 'API_ERROR',
         message: `Failed to get tasks: ${error.message}`
+      };
+    }
+  }
+
+  /**
+   * Create a new internal task
+   */
+  async createTask(
+    name: string,
+    projectId: number,
+    description?: string,
+    assigneeId?: number,
+    isCompleted?: boolean
+  ): Promise<ApiResponse> {
+    try {
+      await this.ensureInitialized();
+
+      const body: TMetricTask = {
+        name,
+        project: { id: projectId },
+      };
+      if (description !== undefined) body.description = description;
+      if (assigneeId !== undefined) body.assignee = { id: assigneeId };
+      if (isCompleted !== undefined) body.isCompleted = isCompleted;
+
+      const response = await this.client.post<TMetricTask>(
+        `/accounts/${this.accountId}/tasks`,
+        body
+      );
+
+      return { success: true, task: response.data };
+    } catch (error: any) {
+      return {
+        success: false,
+        error: 'API_ERROR',
+        message: `Failed to create task: ${error.message}`
       };
     }
   }

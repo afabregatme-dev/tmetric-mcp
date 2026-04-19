@@ -4,10 +4,27 @@ export interface TMetricProject {
 }
 
 export interface TMetricTask {
-  id: number;
+  id?: number;
   name: string;
-  projectId?: number;
   description?: string;
+  project?: {
+    id: number;
+    name?: string;
+  };
+  assignee?: {
+    id: number;
+  };
+  tags?: Array<{ id: number; name?: string }>;
+  isCompleted?: boolean;
+  externalLink?: {
+    Caption?: string;
+    Link?: string;
+    IssueId?: string;
+  };
+  integration?: {
+    url: string;
+    type: string;
+  };
 }
 
 export interface TMetricTimeEntry {

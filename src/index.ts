@@ -110,19 +110,60 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: 'get_tasks',
-        description: 'Get list of tasks, optionally filtered by project or client',
+        description: 'Get list of tasks, optionally filtered by project, client, status or source',
         inputSchema: {
           type: 'object',
           properties: {
-            project_id: {
-              type: 'number',
-              description: 'Optional TMetric project ID to filter by',
+            project_list: {
+              type: 'array',
+              items: { type: 'number' },
+              description: 'Optional list of project IDs to filter by',
             },
-            client_id: {
-              type: 'number',
-              description: 'Optional client ID to filter by',
+            client_list: {
+              type: 'array',
+              items: { type: 'number' },
+              description: 'Optional list of client IDs to filter by',
+            },
+            completed: {
+              type: 'boolean',
+              description: 'Filter by completion status: false = pending, true = done',
+            },
+            source: {
+              type: 'string',
+              enum: ['internal', 'external', 'all'],
+              description: 'Filter by task source',
             },
           },
+        },
+      },
+      {
+        name: 'create_task',
+        description: 'Create a new internal task in a TMetric project',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            name: {
+              type: 'string',
+              description: 'Task name',
+            },
+            project_id: {
+              type: 'number',
+              description: 'TMetric project ID',
+            },
+            description: {
+              type: 'string',
+              description: 'Optional task description',
+            },
+            assignee_id: {
+              type: 'number',
+              description: 'Optional user ID to assign the task to',
+            },
+            is_completed: {
+              type: 'boolean',
+              description: 'Optional completion status (default false)',
+            },
+          },
+          required: ['name', 'project_id'],
         },
       },
       {
@@ -223,11 +264,27 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case 'get_tasks': {
-        const { project_id, client_id } = args as {
-          project_id?: number;
-          client_id?: number;
+        const { project_list, client_list, completed, source } = args as {
+          project_list?: number[];
+          client_list?: number[];
+          completed?: boolean;
+          source?: 'internal' | 'external' | 'all';
         };
-        const result = await tmetricClient.getTasks(project_id, client_id);
+        const result = await tmetricClient.getTasks(project_list, client_list, completed, source);
+        return {
+          content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+        };
+      }
+
+      case 'create_task': {
+        const { name, project_id, description, assignee_id, is_completed } = args as {
+          name: string;
+          project_id: number;
+          description?: string;
+          assignee_id?: number;
+          is_completed?: boolean;
+        };
+        const result = await tmetricClient.createTask(name, project_id, description, assignee_id, is_completed);
         return {
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };

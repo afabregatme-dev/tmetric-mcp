@@ -135,8 +135,11 @@ Stop current timer and return time spent.
 ### get_time_entries(start_date, end_date, project_id?, client_id?)
 Get time entries for a date range. Dates in YYYY-MM-DD format.
 
-### get_tasks(project_id?, client_id?)
-Get list of tasks, optionally filtered by project or client.
+### get_tasks(project_list?, client_list?, completed?, source?)
+Get list of tasks (max 500). Filter by project IDs, client IDs, completion status, or source (`internal`/`external`/`all`).
+
+### create_task(name, project_id, description?, assignee_id?, is_completed?)
+Create a new internal task in a project.
 
 ### delete_time_entry(entry_id?)
 Delete a time entry.

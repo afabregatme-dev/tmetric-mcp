@@ -326,16 +326,17 @@ export class TMetricClient {
     try {
       await this.ensureInitialized();
 
-      const params: any = { startDate, endDate };
-      if (projectId !== undefined) params.projectId = projectId;
-      if (clientId !== undefined) params.clientId = clientId;
-
       const response = await this.client.get<TMetricTimeEntry[]>(
         `/accounts/${this.accountId}/timeentries`,
-        { params }
+        { params: { startDate, endDate } }
       );
 
-      return { success: true, entries: response.data };
+      let entries = response.data;
+      if (projectId !== undefined) {
+        entries = entries.filter(e => e.project?.id === projectId);
+      }
+
+      return { success: true, entries };
     } catch (error: any) {
       return {
         success: false,

@@ -1,6 +1,7 @@
 import axios, { AxiosInstance } from 'axios';
 import type {
   TMetricProject,
+  TMetricTask,
   TMetricTimeEntry,
   TMetricUser,
   TimerInfo,
@@ -309,6 +310,66 @@ export class TMetricClient {
         success: false,
         error: 'API_ERROR',
         message: `Failed to stop timer: ${error.message}`
+      };
+    }
+  }
+
+  /**
+   * Get time entries for a date range
+   */
+  async getTimeEntries(
+    startDate: string,
+    endDate: string,
+    projectId?: number,
+    clientId?: number
+  ): Promise<ApiResponse> {
+    try {
+      await this.ensureInitialized();
+
+      const params: any = { startDate, endDate };
+      if (projectId !== undefined) params.projectId = projectId;
+      if (clientId !== undefined) params.clientId = clientId;
+
+      const response = await this.client.get<TMetricTimeEntry[]>(
+        `/accounts/${this.accountId}/timeentries`,
+        { params }
+      );
+
+      return { success: true, entries: response.data };
+    } catch (error: any) {
+      return {
+        success: false,
+        error: 'API_ERROR',
+        message: `Failed to get time entries: ${error.message}`
+      };
+    }
+  }
+
+  /**
+   * Get tasks list
+   */
+  async getTasks(
+    projectId?: number,
+    clientId?: number
+  ): Promise<ApiResponse> {
+    try {
+      await this.ensureInitialized();
+
+      const params: any = {};
+      if (projectId !== undefined) params.projectId = projectId;
+      if (clientId !== undefined) params.clientId = clientId;
+
+      const response = await this.client.get<TMetricTask[]>(
+        `/accounts/${this.accountId}/tasks`,
+        { params }
+      );
+
+      return { success: true, tasks: response.data };
+    } catch (error: any) {
+      return {
+        success: false,
+        error: 'API_ERROR',
+        message: `Failed to get tasks: ${error.message}`
       };
     }
   }

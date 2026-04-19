@@ -3,6 +3,13 @@ export interface TMetricProject {
   name: string;
 }
 
+export interface TMetricTask {
+  id: number;
+  name: string;
+  projectId?: number;
+  description?: string;
+}
+
 export interface TMetricTimeEntry {
   id: string;
   startTime: string;

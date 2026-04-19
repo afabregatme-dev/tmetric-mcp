@@ -83,6 +83,49 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         },
       },
       {
+        name: 'get_time_entries',
+        description: 'Get time entries for a date range, optionally filtered by project or client',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            start_date: {
+              type: 'string',
+              description: 'Start date in YYYY-MM-DD format',
+            },
+            end_date: {
+              type: 'string',
+              description: 'End date in YYYY-MM-DD format',
+            },
+            project_id: {
+              type: 'number',
+              description: 'Optional TMetric project ID to filter by',
+            },
+            client_id: {
+              type: 'number',
+              description: 'Optional client ID to filter by',
+            },
+          },
+          required: ['start_date', 'end_date'],
+        },
+      },
+      {
+        name: 'get_tasks',
+        description: 'Get list of tasks, optionally filtered by project or client',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            project_id: {
+              type: 'number',
+              description: 'Optional TMetric project ID to filter by',
+            },
+            client_id: {
+              type: 'number',
+              description: 'Optional client ID to filter by',
+            },
+          },
+        },
+      },
+      {
         name: 'delete_time_entry',
         description: 'Delete a time entry. Mode "current" deletes active timer only, "last" deletes most recent entry (with 5-min safety window).',
         inputSchema: {
@@ -163,6 +206,30 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
               text: JSON.stringify(result, null, 2),
             },
           ],
+        };
+      }
+
+      case 'get_time_entries': {
+        const { start_date, end_date, project_id, client_id } = args as {
+          start_date: string;
+          end_date: string;
+          project_id?: number;
+          client_id?: number;
+        };
+        const result = await tmetricClient.getTimeEntries(start_date, end_date, project_id, client_id);
+        return {
+          content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+        };
+      }
+
+      case 'get_tasks': {
+        const { project_id, client_id } = args as {
+          project_id?: number;
+          client_id?: number;
+        };
+        const result = await tmetricClient.getTasks(project_id, client_id);
+        return {
+          content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         };
       }
 

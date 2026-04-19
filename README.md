@@ -132,6 +132,12 @@ Start tracking time on a project/task.
 ### stop_timer()
 Stop current timer and return time spent.
 
+### get_time_entries(start_date, end_date, project_id?, client_id?)
+Get time entries for a date range. Dates in YYYY-MM-DD format.
+
+### get_tasks(project_id?, client_id?)
+Get list of tasks, optionally filtered by project or client.
+
 ### delete_time_entry(entry_id?)
 Delete a time entry.
 
